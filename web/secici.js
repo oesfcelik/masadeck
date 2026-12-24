@@ -1,0 +1,17 @@
+// Uygulama seçici: önce şu an açık olanlar, sonra kurulu her şey. multi: birden çok seçim.
+import { h, toast } from './core.js';
+export function pickApps(dlg, api, multi) {
+  return new Promise(async res => {
+    dlg.onclose = null; dlg.className = 'gen'; dlg.innerHTML = '<p>Uygulamalar okunuyor…</p>'; dlg.showModal(); let all, now; try { [all, now] = await Promise.all([api('apps'), api('open').catch(() => [])]); } catch (e) { toast(e.message, true); dlg.close(); return res([]); }
+    const L = [...now.map(a => ({ ...a, un: !all.some(o => o.k === a.k) })), ...all.filter(a => !now.some(o => o.k === a.k))], pick = new Set(); let out = []; dlg.innerHTML = h`<div class="row sp"><h2 style="font:600 24px var(--num)">Uygulama seç</h2><input type="search" placeholder="Ara" aria-label="Uygulama ara" style="max-width:280px"></div><div class="apl"></div><div class="row sp" style="margin-top:14px"><button class="lnk" id="ayo">Listede yok, dosya yolunu yazayım</button><span class="acts" style="margin:0"><button class="key sm" id="avz">Vazgeç</button>${multi ? h`<button class="key on sm" id="aek" disabled>Ekle</button>` : ''}</span></div>`;
+    const B = dlg.querySelector('.apl'), q = dlg.querySelector('input'), grid = (t, l) => l.length ? h`<h3>${t}</h3><div class="apg">${l.map(a => h`<button data-k="${a.k}" class="${pick.has(a.k) ? 'on' : ''}" title="${a.n}"><img class="ap" src="/app/${a.k}" alt="" loading="lazy"><span>${a.n}</span></button>`)}</div>` : '';
+    const draw = () => { const s = q.value.toLocaleLowerCase('tr'), f = L.filter(a => a.n.toLocaleLowerCase('tr').includes(s)), n = now.map(a => a.k); B.innerHTML = h`${grid('Şu an açık', f.filter(a => n.includes(a.k)))}${grid('Kurulu', f.filter(a => !n.includes(a.k)))}${f.length ? '' : h`<p class="mu" style="padding:30px 0;text-align:center">Bu adla kurulu uygulama yok.</p>`}`; }; draw(); q.oninput = draw; q.focus();
+    q.onkeydown = e => { if (e.key !== 'Enter') return; const b = B.querySelector('[data-k]'); if (b) b.click(); }; B.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const a = L.find(x => x.k === b.dataset.k); if (!multi) { out = [a]; return dlg.close(); } pick.has(a.k) ? pick.delete(a.k) : pick.add(a.k); b.classList.toggle('on'); const k = dlg.querySelector('#aek'); k.disabled = !pick.size; k.textContent = pick.size ? `${pick.size} uygulama ekle` : 'Ekle'; };
+    dlg.querySelector('#avz').onclick = () => dlg.close(); if (multi) dlg.querySelector('#aek').onclick = () => { out = [...pick].map(k => L.find(a => a.k === k)); dlg.close(); };
+    dlg.querySelector('#ayo').onclick = e => { const f = document.createElement('form'); f.className = 'row f1'; f.innerHTML = h`<input placeholder="C:\\Programlar\\arac.exe" aria-label="Program dosyasının yolu" spellcheck="false"><button class="key sm">Kullan</button>`; e.target.replaceWith(f); f.firstChild.focus(); f.onsubmit = async x => { x.preventDefault(); try { out = [{ ...(await api('scene', { c: 'app', x: f.firstChild.value })).a, un: true }]; dlg.close(); } catch (e) { toast(e.message, true); } }; };
+    dlg.onclose = () => { dlg.innerHTML = ''; res(out); };
+  });
+}
+// Seçilen uygulamanın saklanan hâli: Başlat menüsünde olanın kimliği yeter, olmayanın dosya yolu da tutulur
+export const ref = a => ({ id: a.id || '', n: a.n, ...(a.un && a.x ? { x: a.x } : {}), ...(a.k ? { k: a.k } : {}) });
+export const asKey = a => { const { id, n, ...r } = ref(a); return { n, i: 'grid', t: 'app', v: id || r.x, ...r }; };

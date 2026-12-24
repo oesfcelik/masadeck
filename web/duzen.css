@@ -1,0 +1,13 @@
+/* uygulama tuşu: kendi simgesi, altında görev çubuğundaki gibi "açık" çizgisi */
+.ap{object-fit:contain;flex:none}.key .ap{height:min(54%,76px);aspect-ratio:1;flex:0 1 auto;min-height:0;pointer-events:none}.key.app{gap:.5em}.key.lo .ap{height:min(72%,40px)}.key.xs .ap{height:56%}.key.io .ap{height:min(74%,76px)}.key.io .ap+span,.key.io .mp+span{display:none}
+.key.app::before{content:"";position:absolute;bottom:4px;left:calc(50% - 8px);width:16px;height:3px;border-radius:3px;background:var(--mu);opacity:0;transition:opacity .2s,width .2s,left .2s}.key.app.run::before{opacity:1}.key.app.fg::before{opacity:1;width:34px;left:calc(50% - 17px);background:var(--ac)}
+.it .ap{width:2em;height:2em;border-radius:0;object-fit:contain}
+/* gerçek Stream Deck gibi: açık temada da simgeli tuşların yüzü koyu, beyaz simgeler kaybolmaz */
+[data-theme=kagit] :is(.key.app,.key.lay){--key:#2b2a27;--hi:#45433e;--mu:#a29e95;--bg:#1c1b19;--tile2:#3a3833;color:#f6f4ef}[data-theme=kagit] :is(.it,.row)>.ap{background:#2b2a27;border-radius:7px;padding:3px}
+/* monitör haritası */
+.mp{display:block;width:100%;flex:1;min-height:0;overflow:visible}.mp rect{vector-effect:non-scaling-stroke}.mp .m{fill:var(--bg);stroke:var(--hi);stroke-width:1.5}.mp .s{fill:color-mix(in srgb,var(--ac) 20%,var(--tile2))}
+.key.lay{padding:.6em .7em .5em;gap:.4em}.key.lay span{-webkit-line-clamp:1;flex:none;font-weight:600}.key.lay.lo .mp{width:42%;flex:none;height:86%}.key.lay.lo span{flex:0 1 auto}.key .pg{position:absolute;left:0;bottom:0;height:5px;background:var(--ac);transition:width .3s}
+.zb{flex:1;min-height:0;display:flex;touch-action:none}.blm .z{fill:var(--key);stroke:var(--hi);stroke-width:1.5}.blm .zs{fill:color-mix(in srgb,var(--ac) 55%,transparent);stroke:var(--ac);stroke-width:2;pointer-events:none}.blm .zs.ok{fill:var(--ac)}
+.wth{flex:none;min-height:36px}.wth .ap{width:26px;height:26px}.wth .key.sm{min-height:36px;padding:0 .7em}.wtb{flex:none}.spl{flex:1;gap:6px}.spl .key.sm{flex:1;padding:.4em;min-height:38px}.spl .key .i{width:1.45em;height:1.45em}
+@container (max-width:330px){.wth .mu{display:none}}@container (max-height:170px){.wtb{display:none}}@container (max-height:120px){.wth{display:none}}
+.am{padding:14px 18px 18px;gap:12px}.am .ap{width:42px;height:42px}.am .ttl{font:600 22px var(--num)}.am .ch{flex:none;width:270px;max-width:46vw}.am>.row{flex:none}.am small{flex:none}

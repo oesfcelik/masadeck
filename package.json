@@ -1,0 +1,22 @@
+{
+  "name": "masadeck",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Telefonu bilgisayarın dokunmatik paneline çevirir. Dış paket kullanmaz.",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "os": [
+    "win32"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oesfcelik/masadeck.git"
+  }
+}

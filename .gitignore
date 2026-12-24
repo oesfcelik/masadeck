@@ -1,0 +1,12 @@
+# Kişisel ayarlar, telefon eşleştirmeleri, sertifika anahtarı: asla yüklenmez
+data/
+*.pem
+secrets.json*
+config*.json*
+state.json*
+
+node_modules/
+*.log
+.claude/
+Thumbs.db
+.DS_Store
