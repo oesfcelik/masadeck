@@ -8,7 +8,7 @@ Turns an Android phone into a touch control panel for your Windows PC. Launch ap
 
 - **166 widgets:** clock, weather, audio, media, system, notes, video editing tools and more. [Full list, in Turkish](WIDGETLAR.md)
 - **Window layouts:** one key puts every app in its place and launches the ones that are closed.
-- **Nothing to install on the phone:** the panel runs in Chrome.
+- **Browser or app:** the panel runs in Chrome with nothing to install. The Android app adds waking the PC from your phone.
 - **Local:** the phone talks directly to your PC over your own network. No account, no cloud, no npm dependencies.
 
 > **Beta, and the interface is in Turkish only.** So far it has been tested on one Windows 11 PC and one Samsung phone. Please [report problems](https://github.com/oesfcelik/masadeck/issues).
@@ -25,6 +25,15 @@ You need Windows 11, [Node.js](https://nodejs.org) 22 or newer, and Chrome on an
 4. Chrome warns that the connection is not private, because your PC made its own certificate. You can compare the fingerprint shown in the editor, then choose **Advanced → Proceed**.
 
 To start MasaDeck when you sign in, double-click `baslangica-ekle.cmd`. To undo that, use `baslangictan-cikar.cmd`.
+
+## Wake the PC from your phone
+
+Browsers cannot send wake-up packets, so this needs the Android app. Download [MasaDeck.apk](https://github.com/oesfcelik/masadeck/raw/main/uygulama/MasaDeck.apk) on the phone and install it, click **Telefon ekle** on the PC, pick the PC in the app and type the code. When the PC sleeps or shuts down, the app shows a **Bilgisayarı aç** (turn on) button.
+
+- The phone must be on your home network, and the PC should be connected by cable.
+- The **Telefonlar** section of the editor shows which wake settings are missing on your PC.
+- Waking from a full shutdown may need "Wake on LAN" or "Power On By PCI-E" in the BIOS. The panel appears after you sign in to Windows.
+- To build the app yourself: `node android/derle.mjs`
 
 ## Good to know
 

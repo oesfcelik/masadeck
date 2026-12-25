@@ -448,6 +448,9 @@ namespace Masa
         [DllImport("shell32.dll")] static extern int SHGetKnownFolderPath([MarshalAs(UnmanagedType.LPStruct)] Guid id, uint f, IntPtr tok, out IntPtr p);
         static string Known(string g) { IntPtr p; if (SHGetKnownFolderPath(new Guid(g), 0, IntPtr.Zero, out p) != 0) return ""; try { return Marshal.PtrToStringUni(p); } finally { Marshal.FreeCoTaskMem(p); } }
         public static D Folders() { return new D { { "videos", Known("18989B1D-99B5-455B-841C-AB7C74E4DDFC") }, { "downloads", Known("374DE290-123F-4565-9164-39C4925E467B") } }; }
+        [DllImport("kernel32.dll")] static extern uint SetThreadExecutionState(uint f);
+        // Ağdan uyanan Windows ekranı kapalı bırakıp kısa sürede yeniden uyuyabilir; bu, "başında biri var" der
+        public static void ScreenOn(bool nudge) { SetThreadExecutionState(3); if (nudge) try { Mouse(1, 0, 1, 0); Mouse(-1, 0, 1, 0); } catch { } }
         [DllImport("powrprof.dll")] public static extern bool SetSuspendState(bool hib, bool force, bool noWake);
         [DllImport("winmm.dll")] static extern int midiOutOpen(out IntPtr h, int id, IntPtr cb, IntPtr inst, int f);
         [DllImport("winmm.dll")] static extern int midiOutShortMsg(IntPtr h, int m);
@@ -789,6 +792,7 @@ namespace Masa
                 case "cliptext": Clip.Text(S(a, "t")); return null;
                 case "clippic": Clip.Picture(S(a, "p")); return null;
                 case "lock": Win.LockWorkStation(); return null;
+                case "screenon": Win.ScreenOn(B(a, "nudge") == true); return null;
                 case "screenoff": Win.ScreenOff(); return null;
                 case "suspend": ThreadPool.QueueUserWorkItem(delegate { Thread.Sleep(600); Win.SetSuspendState(B(a, "hib") == true, false, false); }); return null;
                 case "wins": return Wm.Run(delegate { return Wm.Wins(); });

@@ -8,7 +8,7 @@ Android telefonunu Windows bilgisayarının dokunmatik kontrol paneline çevirir
 
 - **166 widget:** saat, hava, ses, müzik, sistem, notlar, kurgu araçları ve daha fazlası. [Tam liste](WIDGETLAR.md)
 - **Ekran düzenleri:** bir tuşla her uygulama kendi ekranına yerleşir, kapalı olanlar açılır.
-- **Telefona uygulama kurulmaz:** panel Chrome'da açılır.
+- **İster tarayıcıda, ister uygulamada:** panel Chrome'da kurulumsuz açılır. Android uygulaması buna bilgisayarı uzaktan açmayı ekler.
 - **Yerel çalışır:** telefon bilgisayara doğrudan kendi ağından bağlanır. Hesap ya da bulut yok, dışarıdan npm paketi yok.
 
 > **Beta.** Şimdiye kadar tek bir Windows 11 bilgisayarda ve bir Samsung telefonda denendi. Sorun yaşarsan [bildir](https://github.com/oesfcelik/masadeck/issues). Arayüz Türkçedir.
@@ -42,6 +42,22 @@ Pencereyi kapatınca MasaDeck durur.
 ### Bilgisayar açılınca kendiliğinden başlasın
 
 `baslangica-ekle.cmd` dosyasına çift tıkla. Oturum açılınca MasaDeck küçültülmüş pencerede başlar. Vazgeçersen `baslangictan-cikar.cmd`. Klasörü taşırsan yeniden ekle.
+
+## Bilgisayarı telefondan aç
+
+Tarayıcı uyandırma sinyali yollayamadığı için bu özellik yalnızca Android uygulamasında var.
+
+1. Telefonunda [MasaDeck.apk](https://github.com/oesfcelik/masadeck/raw/main/uygulama/MasaDeck.apk) dosyasını indir ve kur. Play Store'dan gelmediği için Android "bilinmeyen kaynak" izni sorar. Samsung'da Otomatik Engelleyici açıksa kurulum için kapatman gerekir, sonra geri aç.
+2. Bilgisayarda **Telefon ekle**'ye bas, uygulamada çıkan bilgisayarı seç ve kodu yaz.
+3. Bilgisayar uykuya geçince veya kapanınca uygulamada **Bilgisayarı aç** tuşu çıkar.
+
+- Telefon ev ağında olmalı; dışarıdan, mobil veriyle çalışmaz.
+- Bilgisayar kabloyla bağlı olmalı. Wi-Fi ile uyandırma çoğu bilgisayarda çalışmaz.
+- Düzenleyicinin **Telefonlar** bölümü, bilgisayarında hangi ayarın eksik olduğunu gösterir.
+- Tamamen kapalı bilgisayar için BIOS'ta "Wake on LAN" veya "Power On By PCI-E" ayarı gerekebilir. Açılınca önce Windows'a giriş yapılır, panel ondan sonra gelir.
+- Uygulama yalnızca eşleştirdiğin bilgisayarla konuşur. Dikte uygulamada çalışmaz, onun için paneli Chrome'da aç.
+
+Uygulamanın kodu `android/` klasöründe. Kendin derlemek için: `node android/derle.mjs`
 
 ## Uygulamalar ve ekran düzenleri
 
@@ -80,7 +96,7 @@ Ekran kartı bilgisi NVIDIA sürücüsünden gelir. Radyo, ses dosyası, kamera,
 
 - İkisi aynı ağda olmalı. Misafir ağı cihazları birbirinden ayırır.
 - Windows Güvenlik Duvarı ilk açılışta Node.js için izin sorar. Ağın Windows'ta "Genel" görünüyorsa o kutu da işaretli olmalı, ya da ağ türünü "Özel" yap: Ayarlar → Ağ ve internet → Ethernet veya Wi-Fi → Ağ profili türü.
-- Modem bilgisayara yeni bir IP verdiyse telefonu yeniden ekle.
+- Telefon bilgisayarı adıyla bulur (`https://bilgisayar-adi.local:8788`), modem yeni bir IP verse de bağlantı kopmaz. Telefonu IP adresiyle eklediysen veya bilgisayarın adını değiştirdiysen yeniden ekle.
 
 ## Güvenlik
 

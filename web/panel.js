@@ -27,7 +27,7 @@ let fullOn; function full() {
 }
 async function start() {
   const code = new URLSearchParams(location.hash.slice(1)).get('k'); if (code) history.replaceState(null, '', '/'); const lan = location.protocol === 'https:'; if (lan && !(await fetch('/api/me').then(r => r.json())).ok) return pairing(code); wake(); net.connect();
-  if (lan) full();
+  if (lan && !/MasaDeckUygulama/.test(navigator.userAgent)) full(); // Android uygulaması zaten tam ekran
 }
 function pairing(code) {
   app.innerHTML = h`<form class="pair"><h1>Bu telefonu eşleştir</h1><p class="mu">Bilgisayardaki MasaDeck'te "Telefon ekle"ye bas, çıkan kodu buraya yaz.</p><input name="k" maxlength="9" autocomplete="off" aria-label="Eşleştirme kodu" value="${code || ''}"><button class="key on">Eşleştir</button></form>`; const f = app.firstChild;
