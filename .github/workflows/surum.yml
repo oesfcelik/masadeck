@@ -1,0 +1,18 @@
+# v ile başlayan bir etiket gelince sürüm sayfasını açar. İndirme sayısını GitHub orada tutar.
+name: Sürüm
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  yayin:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ETIKET: ${{ github.ref_name }}
+    steps:
+      - run: gh repo clone "$GH_REPO" . -- --branch "$ETIKET" --depth 1
+      - run: git archive --format=zip --prefix=MasaDeck/ -o MasaDeck-Windows.zip HEAD -- '*.cmd' package.json LICENSE README.md README.en.md WIDGETLAR.md docs server shared web
+      - run: gh release create "$ETIKET" MasaDeck-Windows.zip uygulama/MasaDeck.apk --title "MasaDeck ${ETIKET#v}" --notes-file NOTLAR.md --verify-tag

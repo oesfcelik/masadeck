@@ -13,3 +13,8 @@ test('QR kodu bağımsız bir okuyucu çözer', { skip: !hasQuirc && 'ffmpeg qui
     const r = spawnSync('ffmpeg', ['-hide_banner', '-i', f, '-vf', 'quirc,metadata=print:file=-', '-f', 'null', '-']); assert.match(r.stdout.toString(), new RegExp('payload=' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s'), `sürüm ${(m.length - 17) / 4}`);
   }
 });
+test('telefona giden kod eski tarayıcılarda da okunur, yoksa ekran siyah kalır', () => {
+  const kok = path.resolve(import.meta.dirname, '..'), oku = f => fs.readFileSync(path.join(kok, f), 'utf8'), dosya = d => fs.readdirSync(path.join(kok, d)).filter(f => /\.(js|css)$/.test(f) && !/admin|ekran|secici|hazir/.test(f)).map(f => d + '/' + f);
+  for (const f of [...dosya('web'), ...dosya('web/w'), ...dosya('shared')]) { const m = oku(f).match(/\?\?=|\|\|=|&&=|\bstructuredClone\(|\.findLast|\.at\(|\.replaceAll\(|Object\.hasOwn|\.toSorted\(|\.toReversed\(|Object\.groupBy|[^-\w]inset:/); assert.equal(m?.[0], undefined, f); }
+  const b = oku('web/bekci.js').replace(/\/\/.*$/gm, ''); assert.doesNotMatch(b, /=>|\bconst\b|\blet\b|`|\?\.[a-z]|\?\?/, 'bekçi eski yazımla kalmalı'); const p = oku('web/panel.html'); assert.ok(p.indexOf('bekci.js') < p.indexOf('panel.js') && p.includes('bekci.js'));
+});

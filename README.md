@@ -24,30 +24,36 @@ Düzenler bilgisayardaki düzenleyicide kurulur:
 ## Kurulum
 
 1. [Node.js](https://nodejs.org) 22 veya üstünü kur.
-2. Bu sayfada yeşil **Code** düğmesi → **Download ZIP**. İnen dosyayı kalıcı bir klasöre çıkar.
+2. [MasaDeck-Windows.zip](https://github.com/oesfcelik/masadeck/releases/latest/download/MasaDeck-Windows.zip) dosyasını indir ve kalıcı bir klasöre çıkar.
 
 Windows 11 ve Android telefonda Chrome gerekir. Telefon ile bilgisayar aynı ağda olmalı.
 
 ## Başlat
 
-ZIP ile indirdiysen Windows ilk açılışta uyarı gösterebilir, çünkü dosyalar internetten geldi.
+Windows ilk açılışta uyarı gösterebilir, çünkü dosyalar internetten geldi.
 
 1. `baslat.cmd` dosyasına çift tıkla. Düzenleyici tarayıcıda açılır: http://127.0.0.1:8787
 2. Sağ üstteki **Telefon ekle**'ye bas, çıkan kodu telefonun kamerasıyla okut.
 3. Chrome bağlantının gizli olmadığını söyler, çünkü şifreleme sertifikasını bu bilgisayar kendisi üretti. **Gelişmiş**, sonra **Siteye ilerle**. Emin olmak için sertifikanın parmak izini penceredekiyle karşılaştırabilirsin.
 4. Telefonda panele bir kez dokun, tam ekrana geçer. Çıkmak için ekranın kenarından geri kaydır; sonraki dokunuşta yine tam ekran olur.
 
-Pencereyi kapatınca MasaDeck durur.
+MasaDeck penceresiz, arka planda çalışır. Simgesi saatin yanındadır, görünmüyorsa oradaki **^** okuna bas. Sol tık düzenleyiciyi açar, sağ tıkta **MasaDeck'i kapat** var. `kapat.cmd` de aynı işi yapar.
 
 ### Bilgisayar açılınca kendiliğinden başlasın
 
-`baslangica-ekle.cmd` dosyasına çift tıkla. Oturum açılınca MasaDeck küçültülmüş pencerede başlar. Vazgeçersen `baslangictan-cikar.cmd`. Klasörü taşırsan yeniden ekle.
+`baslangica-ekle.cmd` dosyasına çift tıkla. Oturum açılınca MasaDeck arka planda başlar. Vazgeçersen `baslangictan-cikar.cmd`. Klasörü taşırsan yeniden ekle.
+
+### Yeni sürüme geçmek
+
+1. MasaDeck'i kapat. 0.4.0 ve öncesinde siyah MasaDeck penceresini kapatman gerekir.
+2. Yeni ZIP'i eski klasörün üstüne çıkar. Ayarların `data` klasöründe durur, silinmez.
+3. `baslat.cmd` dosyasına çift tıkla. Yeni `MasaDeck.apk` dosyasını da telefondaki eskisinin üstüne kur, yeniden eşleştirmek gerekmez.
 
 ## Bilgisayarı telefondan aç
 
 Tarayıcı uyandırma sinyali yollayamadığı için bu özellik yalnızca Android uygulamasında var.
 
-1. Telefonunda [MasaDeck.apk](https://github.com/oesfcelik/masadeck/raw/main/uygulama/MasaDeck.apk) dosyasını indir ve kur. Play Store'dan gelmediği için Android "bilinmeyen kaynak" izni sorar. Samsung'da Otomatik Engelleyici açıksa kurulum için kapatman gerekir, sonra geri aç.
+1. Telefonunda [MasaDeck.apk](https://github.com/oesfcelik/masadeck/releases/latest/download/MasaDeck.apk) dosyasını indir ve kur. Android 10 veya üstü gerekir. Play Store'dan gelmediği için Android "bilinmeyen kaynak" izni sorar. Samsung'da Otomatik Engelleyici açıksa kurulum için kapatman gerekir, sonra geri aç.
 2. Bilgisayarda **Telefon ekle**'ye bas, uygulamada çıkan bilgisayarı seç ve kodu yaz.
 3. Bilgisayar uykuya geçince veya kapanınca uygulamada **Bilgisayarı aç** tuşu çıkar.
 
@@ -91,6 +97,12 @@ Kurallar bölümündeki hazır düğmeler tek dokunuşla ekler: video bitince se
 ## Gerekenler
 
 Ekran kartı bilgisi NVIDIA sürücüsünden gelir. Radyo, ses dosyası, kamera, Çıktılar ve Canlı ekran bilgisayarda kurulu ffmpeg'i kullanır; ffmpeg yoksa yalnızca bu widget'lar çalışmaz. İşlemci sıcaklığı için LibreHardwareMonitor açık olmalı.
+
+## Panel açılmıyorsa
+
+- Uygulama siyah ekranda kalıyorsa bilgisayardaki MasaDeck'i ve uygulamayı 0.5.0 veya üstüne güncelle. Eski sürümler, telefondaki **Android System WebView** eskiyse siyah kalıyordu.
+- Yeni sürümde panel açılmazsa nedeni ekranda yazar. Çoğu zaman Play Store'dan **Android System WebView** uygulamasını güncellemek yeter. Tarayıcıda açıyorsan Chrome'u güncelle.
+- Olmazsa o ekranın görüntüsünü ve telefonun modelini [bildir](https://github.com/oesfcelik/masadeck/issues).
 
 ## Telefon bağlanamıyorsa
 

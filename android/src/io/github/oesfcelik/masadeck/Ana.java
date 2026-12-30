@@ -7,6 +7,7 @@ import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
@@ -29,6 +30,7 @@ import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
+import android.webkit.ConsoleMessage;
 import android.webkit.CookieManager;
 import android.webkit.PermissionRequest;
 import android.webkit.RenderProcessGoneDetail;
@@ -61,7 +63,7 @@ import java.util.concurrent.TimeUnit;
  * Panelin kendisi bilgisayardan gelir; uygulama yalnızca bulma, eşleştirme ve uyandırma işini yapar.
  */
 public final class Ana extends Activity {
-    private enum D { ESLE, ARA, AG_YOK, KAPALI, UYANIYOR, YUKLENIYOR, ACIK, KIMLIK }
+    private enum D { ESLE, ARA, AG_YOK, KAPALI, UYANIYOR, YUKLENIYOR, ACIK, KIMLIK, SORUN }
 
     private static final int MOR = 0xff9b7bff, YAZI = 0xfff1eee8, SOLUK = 0xff9a9aa5, KUTU = 0xff1b1c22, ZEMIN = 0xff0c0d10, KIRMIZI = 0xffff7a7a;
     private static final int DOSYA = 1, MIKROFON = 2;
@@ -74,9 +76,9 @@ public final class Ana extends Activity {
     private Pc pc;
     private D durum = D.ARA;
     private boolean onde, uyanmadi, eslesiyor;
-    private int kacti, tur, sayac;
+    private int kacti, tur, sayac, yukNo, cokme;
     private long uyanBas, uyanSon;
-    private String mesaj = "", kok = "";
+    private String mesaj = "", kok = "", sorun = "";
 
     private FrameLayout govde;
     private WebView web;
@@ -126,6 +128,7 @@ public final class Ana extends Activity {
         super.onStart();
         onde = true;
         web.onResume();
+        if (durum == D.SORUN) goster(D.ARA);
         kacti = 0;
         sirala(0);
     }
@@ -208,6 +211,7 @@ public final class Ana extends Activity {
             });
             return;
         }
+        if (durum == D.SORUN) return;
         if (durum == D.YUKLENIYOR) { sirala(1500); return; }
         boolean yolla = durum == D.UYANIYOR && SystemClock.elapsedRealtime() - uyanSon > 4000;
         boolean uyandirdik = durum == D.UYANIYOR;
@@ -285,7 +289,9 @@ public final class Ana extends Activity {
                 try {
                     bizim = pc != null && c != null && e.getUrl() != null && ayniKapi(Uri.parse(e.getUrl())) && pc.iz.equals(Ag.izi(c));
                 } catch (CertificateException x) { /* okunamayan sertifika kabul edilmez */ }
-                if (bizim) h.proceed(); else h.cancel();
+                if (bizim) { h.proceed(); return; }
+                h.cancel();
+                sorun = "Güvenlik sertifikası bilgisayarınkiyle aynı değil. VPN ya da reklam engelleyici açıksa kapatıp dene.";
             }
 
             @Override public void onReceivedError(WebView v, WebResourceRequest q, WebResourceError e) {
@@ -293,18 +299,28 @@ public final class Ana extends Activity {
             }
 
             @Override public void onPageFinished(WebView v, String u) {
-                if (durum == D.YUKLENIYOR && u.startsWith(kok)) { kacti = 0; web.clearHistory(); goster(D.ACIK); sirala(3000); }
+                if (!u.startsWith(kok) || (durum != D.YUKLENIYOR && durum != D.ACIK)) return;
+                web.clearHistory();
+                if (durum == D.ACIK) cizildiMi(++yukNo, SystemClock.elapsedRealtime(), 0); // panel yeni sürüm için kendini yeniledi
             }
 
             @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
                 govde.removeView(web);
                 web.destroy();
                 webKur();
-                if (pc != null) { goster(D.ARA); sirala(0); }
+                if (pc == null) return true;
+                if (++cokme >= 3) { sorun = "Panel bu telefonda kapanıp duruyor."; goster(D.SORUN); return true; }
+                goster(D.ARA);
+                sirala(0);
                 return true;
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onConsoleMessage(ConsoleMessage m) {
+                if (m.messageLevel() == ConsoleMessage.MessageLevel.ERROR && sorun.isEmpty()) sorun = m.message();
+                return false;
+            }
+
             @Override public void onPermissionRequest(PermissionRequest q) {
                 boolean ses = q.getResources().length == 1 && PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(q.getResources()[0]);
                 if (!ses || !ayniKapi(q.getOrigin())) { q.deny(); return; }
@@ -336,8 +352,28 @@ public final class Ana extends Activity {
     private void yukle() {
         kok = "https://" + pc.ip + ":" + pc.port + "/";
         CookieManager.getInstance().setCookie(kok, "masa=" + pc.jeton + "; Path=/; Max-Age=31536000; Secure; HttpOnly; SameSite=Strict");
+        sorun = "";
         goster(D.YUKLENIYOR);
         web.loadUrl(kok);
+        cizildiMi(++yukNo, SystemClock.elapsedRealtime(), System.currentTimeMillis());
+    }
+
+    /** Sayfanın inmesi yetmez: panel gerçekten çizilene kadar bekler, çizilmezse siyah ekran yerine nedenini gösterir. */
+    private void cizildiMi(int no, long bas, long saat) {
+        if (no != yukNo || isDestroyed() || (durum != D.YUKLENIYOR && durum != D.ACIK)) return;
+        // saat: bir önceki sayfadan kalan panel yenisi sanılmasın
+        web.evaluateJavascript("performance.timeOrigin>=" + (saat - 50) + "&&!!document.querySelector('.pages,.pair,.sorun')", v -> {
+            if (no != yukNo || isDestroyed() || (durum != D.YUKLENIYOR && durum != D.ACIK)) return;
+            if ("true".equals(v)) {
+                if (durum == D.YUKLENIYOR) { kacti = 0; goster(D.ACIK); sirala(3000); }
+            } else if (SystemClock.elapsedRealtime() - bas > 25_000) goster(D.SORUN);
+            else govde.postDelayed(() -> cizildiMi(no, bas, saat), 200);
+        });
+    }
+
+    private static String webSurum() {
+        PackageInfo p = WebView.getCurrentWebViewPackage();
+        return p == null ? "?" : p.versionName;
     }
 
     /** Telefon uygulamaları widget'ı ve dış bağlantılar. Bağlantı, uygulamaların dışa kapalı ekranlarını açamaz. */
@@ -383,6 +419,7 @@ public final class Ana extends Activity {
         boolean ayni = yeni == durum && kutu.getChildCount() > 0;
         D eski = durum;
         durum = yeni;
+        if (yeni != eski) android.util.Log.i("MasaDeck", eski + " > " + yeni + (yeni == D.SORUN ? ": " + sorun : ""));
         if (yeni == D.ACIK || yeni == D.UYANIYOR) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         else if (yeni != D.YUKLENIYOR) getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         if (yeni == D.ACIK) {
@@ -406,6 +443,7 @@ public final class Ana extends Activity {
             case UYANIYOR: break;
             case AG_YOK: alt = "Telefon Wi-Fi'a bağlı değil. Bilgisayarla aynı ağa bağlan."; break;
             case KIMLIK: alt = "Bu bilgisayarın güvenlik sertifikası değişmiş. Sertifika süresi dolunca veya MasaDeck yeniden kurulunca olur. Öyleyse yeniden eşleştir."; break;
+            case SORUN: alt = "Bilgisayar bulundu ama panel açılmadı. Bilgisayarda MasaDeck'i kapatıp aç, Play Store'dan \"Android System WebView\" uygulamasını güncelle, sonra yeniden dene.\n\nWebView " + webSurum() + (sorun.isEmpty() ? "" : "\n" + (sorun.length() > 200 ? sorun.substring(0, 200) : sorun)); break;
             default: alt = "Aranıyor…";
         }
         altYazi = yazi(alt, 15, SOLUK, false);
@@ -420,6 +458,13 @@ public final class Ana extends Activity {
             kutu.addView(ad);
         }
         kutu.addView(altYazi, satir(8));
+        if (yeni == D.SORUN) {
+            Button d = tusYap("Yeniden dene", true);
+            d.setOnClickListener(v -> { cokme = 0; goster(D.ARA); sirala(0); });
+            LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-2, dp(48));
+            l.topMargin = dp(18);
+            kutu.addView(d, l);
+        }
         if (yeni != D.YUKLENIYOR) {
             boolean iptal = yeni == D.UYANIYOR;
             Button y = tusYap(iptal ? "Vazgeç" : "Yeniden eşleştir", false);

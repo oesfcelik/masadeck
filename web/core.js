@@ -20,22 +20,26 @@ export class Net {
       else if (m.t === 'r') { const p = this.wait.get(m.id); if (p) { this.wait.delete(m.id); m.e ? p.rej(new Error(m.e)) : p.res(m.d ?? m.r); } } else this.ev[m.t]?.(m);
     };
   }
-  grow(k, d) { const o = this.hist[k] ??= {}; for (const f in d) if (typeof d[f] === 'number') for (let i = 0; i < (k === 'gpu' ? 2 : 1); i++) { const a = o[f] ??= []; a.push(d[f]); if (a.length > 120) a.shift(); } }
+  grow(k, d) { const o = this.hist[k] || (this.hist[k] = {}); for (const f in d) if (typeof d[f] === 'number') for (let i = 0; i < (k === 'gpu' ? 2 : 1); i++) { const a = o[f] || (o[f] = []); a.push(d[f]); if (a.length > 120) a.shift(); } }
   sub(ids) { this.want = ids; if (this.ws?.readyState === 1) this.ws.send(JSON.stringify({ t: 'sub', ids })); }
   op(w, op, a = {}) { return new Promise((res, rej) => { if (this.ws?.readyState !== 1) return rej(new Error('Bilgisayara ulaşılamıyor')); const id = ++this.id; this.wait.set(id, { res, rej }); this.ws.send(JSON.stringify({ t: 'op', id, w, op, a })); setTimeout(() => { if (this.wait.delete(id)) rej(new Error('Bilgisayar cevap vermedi')); }, 45000); }); }
 }
 let tt; export function toast(m, bad) { let t = document.querySelector('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.append(t); } t.textContent = m; t.classList.toggle('bad', !!bad); void t.offsetWidth; t.classList.add('in'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('in'), bad ? 4500 : 2600); }
 export const buzz = p => { try { navigator.vibrate?.(p); } catch { /* yok */ } };
+// Eski telefonlar (Chrome 105 öncesi) cqw, cqh ölçülerini bilmez: kutunun boyundan piksele çevrilir
+const CQ = typeof CSS !== 'undefined' && CSS.supports('width', '1cqw'), IN = 'padding:clamp(6px,5cqmin,16px);gap:clamp(3px,3cqmin,10px);font-size:clamp(12px,min(10.5cqh,6cqw),17px)';
+const olc = (s, t) => CQ ? s : s.replace(/([\d.]+)cq(w|h|min|max)/g, (_, n, b) => { const W = t.clientWidth, H = t.clientHeight; return (n * { w: W, h: H, min: Math.min(W, H), max: Math.max(W, H) }[b] / 100).toFixed(1) + 'px'; });
 // Bir widget'ı kutusuna kurar. env: {net, page(n), pages, cur(), live()}
 export function mount(tile, w, env) {
   const { net } = env, d = BY[w.type], el = document.createElement('div'); el.className = 'in'; tile.append(el); tile.dataset.type = w.type; const subs = {}, timers = [], ends = []; let html = '', next = null, held = false, shown = false;
   const c = {
     el, tile, w, o: { ...defaults(w.type), ...w.o }, env, net, d, busy: v => { held = v; if (!v && next != null) { const n = next; next = null; c.put(raw(n)); } },
-    put(x) { const s = String(x); shown = true; if (s === html) return false; if (held) { next = s; return false; } const sc = [...el.querySelectorAll('.ls')].map(l => l.scrollTop); el.innerHTML = html = s; el.querySelectorAll('.ls').forEach((l, i) => { l.scrollTop = sc[i] || 0; }); return true; }, reset() { html = ''; },
+    put(x) { const s = String(x); shown = true; if (s === html) return false; if (held) { next = s; return false; } const sc = [...el.querySelectorAll('.ls')].map(l => l.scrollTop); html = s; el.innerHTML = olc(s, tile); el.querySelectorAll('.ls').forEach((l, i) => { l.scrollTop = sc[i] || 0; }); return true; }, reset() { html = ''; },
     on(t, f, own) { subs[t] = { f, own }; }, get: t => net.last[c.key(t)]?.d, key: t => net.map[w.id]?.[t], hist: (t, k) => net.hist[t]?.[k] || [],
     every(ms, f) { f(); timers.push(setInterval(() => { if (env.on(w)) f(); }, ms)); }, end: f => ends.push(f), op: (op, a) => net.op(w.id, op, a), do: (op, a) => net.op(w.id, op, a).then(r => { if (r) toast(r); return r; }).catch(e => { buzz([30, 40, 30]); toast(e.message, true); }),
-    save(v, extra) { const k = c.key('kv'); if (k) { const m = net.last[k] ??= { k, d: {} }; m.d = { ...m.d, ...v }; for (const x of net.mounts.values()) x.data(m); } return c.op('kv.set', { v, ...extra }).catch(e => toast(e.message, true)); }, msg: (t, i = d.icon) => c.put(h`<div class="msg">${ic(i)}<div>${t}</div></div>`),
+    save(v, extra) { const k = c.key('kv'); if (k) { const m = net.last[k] || (net.last[k] = { k, d: {} }); m.d = { ...m.d, ...v }; for (const x of net.mounts.values()) x.data(m); } return c.op('kv.set', { v, ...extra }).catch(e => toast(e.message, true)); }, msg: (t, i = d.icon) => c.put(h`<div class="msg">${ic(i)}<div>${t}</div></div>`),
   };
+  if (!CQ) { const o = new ResizeObserver(() => { el.style.cssText = olc(tile.classList.contains('bare') ? IN.replace(/^[^;]*;/, '') : IN, tile); if (html && !held) el.innerHTML = olc(html, tile); }); o.observe(tile); ends.push(() => o.disconnect()); }
   const data = m => { for (const t in subs) if (c.key(t) === m.k) { if (m.e && !subs[t].own) { if (m.d == null) c.msg(m.e); } else if (m.d != null || subs[t].own) subs[t].f(m.d, m.e); } };
   try { if (R[w.type]) R[w.type](c); else c.msg('Çizimi yok: ' + w.type); if (!shown && !el.innerHTML) c.msg('Bekleniyor'); } catch (e) { console.error(w.type, e); c.msg('Bu widget açılamadı'); }
   const m = { c, data: x => { try { data(x); } catch (e) { console.error(w.type, e); } }, sync() { for (const t in subs) { const l = net.last[c.key(t)]; if (l) m.data(l); } }, destroy() { timers.forEach(clearInterval); ends.forEach(f => f()); net.mounts.delete(w.id); el.remove(); } }; net.mounts.set(w.id, m); tile._c = c; if (c.size) { const o = new ResizeObserver(() => c.size()); o.observe(tile); ends.push(() => o.disconnect()); } m.sync(); return m;

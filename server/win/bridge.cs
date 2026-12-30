@@ -734,6 +734,43 @@ namespace Masa
         public static void Pick(int i) { if (i >= 0 && i < items.Count) pending = items[i]; }
     }
 
+    // ---------- Saatin yanındaki simge: pencere olmadığı için açma ve kapatma buradan ----------
+    public static class Tepsi
+    {
+        [DllImport("user32.dll")] static extern IntPtr SetThreadDpiAwarenessContext(IntPtr c);
+        static System.Windows.Forms.NotifyIcon n;
+        static System.Drawing.Icon Resim()
+        {
+            using (var b = new System.Drawing.Bitmap(32, 32))
+            {
+                using (var g = System.Drawing.Graphics.FromImage(b))
+                {
+                    g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias; g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality; var mor = System.Drawing.Color.FromArgb(155, 123, 255); var ak = System.Drawing.Color.FromArgb(241, 238, 232);
+                    Kare(g, System.Drawing.Color.FromArgb(22, 24, 29), 0, 0, 32, 32, 8); Kare(g, mor, 5, 5, 13, 11, 3); Kare(g, ak, 20, 5, 7, 11, 3); Kare(g, ak, 5, 18, 7, 9, 3); Kare(g, mor, 14, 18, 13, 9, 3);
+                }
+                return System.Drawing.Icon.FromHandle(b.GetHicon());
+            }
+        }
+        static void Kare(System.Drawing.Graphics g, System.Drawing.Color c, float x, float y, float w, float h, float r)
+        {
+            using (var p = new System.Drawing.Drawing2D.GraphicsPath()) using (var f = new System.Drawing.SolidBrush(c)) { float d = r * 2; p.AddArc(x, y, d, d, 180, 90); p.AddArc(x + w - d, y, d, d, 270, 90); p.AddArc(x + w - d, y + h - d, d, d, 0, 90); p.AddArc(x, y + h - d, d, d, 90, 90); p.CloseFigure(); g.FillPath(f, p); }
+        }
+        public static void Ac(bool haber)
+        {
+            if (n != null) return;
+            var t = new Thread(delegate ()
+            {
+                try { SetThreadDpiAwarenessContext(new IntPtr(-4)); } catch { }
+                var ac = new System.Windows.Forms.MenuItem("Düzenleyiciyi aç", delegate { Br.Ev("tepsi", "ac"); }) { DefaultItem = true }; var kapat = new System.Windows.Forms.MenuItem("MasaDeck'i kapat", delegate { Br.Ev("tepsi", "kapat"); });
+                n = new System.Windows.Forms.NotifyIcon { Icon = Resim(), Text = "MasaDeck çalışıyor", ContextMenu = new System.Windows.Forms.ContextMenu(new[] { ac, kapat }) };
+                n.MouseClick += delegate (object s, System.Windows.Forms.MouseEventArgs e) { if (e.Button == System.Windows.Forms.MouseButtons.Left) Br.Ev("tepsi", "ac"); };
+                n.Visible = true; if (haber) n.ShowBalloonTip(5000, "MasaDeck arka planda çalışıyor", "Kapatmak için saatin yanındaki MasaDeck simgesine sağ tıkla.", System.Windows.Forms.ToolTipIcon.None);
+                System.Windows.Forms.Application.Run();
+            }) { IsBackground = true }; t.SetApartmentState(ApartmentState.STA); t.Start();
+        }
+        public static void Kapat() { var x = n; if (x != null) try { x.Visible = false; } catch { } }
+    }
+
     // ---------- Komut döngüsü ----------
     public static class Br
     {
@@ -765,7 +802,7 @@ namespace Masa
                     if (line.Length == 0) continue; D m = null; try { m = js.Deserialize<D>(line); object ar; m.TryGetValue("a", out ar); var res = Do((string)m["c"], ar as D ?? new D()); Write(new D { { "id", m["id"] }, { "ok", true }, { "d", res } }); }
                     catch (Exception e) { while (e.InnerException != null) e = e.InnerException; Write(new D { { "id", m != null && m.ContainsKey("id") ? m["id"] : null }, { "ok", false }, { "e", e.Message } }); }
                 }
-            }); main.SetApartmentState(ApartmentState.MTA); main.Start(); main.Join(); Snd.Duck(false, null, 0, 0); Environment.Exit(0);
+            }); main.SetApartmentState(ApartmentState.MTA); main.Start(); main.Join(); Tepsi.Kapat(); Snd.Duck(false, null, 0, 0); Environment.Exit(0);
         }
         static object Do(string c, D a)
         {
@@ -794,6 +831,7 @@ namespace Masa
                 case "lock": Win.LockWorkStation(); return null;
                 case "screenon": Win.ScreenOn(B(a, "nudge") == true); return null;
                 case "screenoff": Win.ScreenOff(); return null;
+                case "tepsi": Tepsi.Ac(B(a, "haber") == true); return null;
                 case "suspend": ThreadPool.QueueUserWorkItem(delegate { Thread.Sleep(600); Win.SetSuspendState(B(a, "hib") == true, false, false); }); return null;
                 case "wins": return Wm.Run(delegate { return Wm.Wins(); });
                 case "place": return Wm.Run(delegate { return Wm.Place(((System.Collections.ArrayList)a["l"]).ToArray(), B(a, "top") == true); });

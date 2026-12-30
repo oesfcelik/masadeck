@@ -273,4 +273,6 @@ export const INTEG = {
 
 export const KEYTYPES = [['app', 'Uygulama aç (açıksa öne getir)'], ['duzen', 'Ekran düzenini uygula'], ['open', 'Aç (dosya, klasör, site)'], ['keys', 'Klavye kısayolu'], ['text', 'Metin yaz'], ['cmd', 'PowerShell komutu'], ['server', 'Aç/kapa çalışan komut'], ['macro', 'Makro (adım adım)'], ['media', 'Medya tuşu'], ['page', 'Panel sayfasına git (sayfa no)'], ['sound', 'Ses dosyası çal'], ['radio', 'Radyo yayını çal'], ['sys', 'Sistem (kilitle, uyku, kapat)'], ['obs', 'OBS (yayın, kayıt, sahne Adı, tekrar, kamera)'], ['http', 'Web isteği (GET/POST adres)'], ['osc', 'OSC (sunucu:port /adres değer)'], ['midi', 'MIDI (aygıt note|cc no değer)'], ['workflow', 'GitHub iş akışı (sahip/depo dosya dal)']];
 
-export const defaults = type => Object.fromEntries((BY[type]?.opts || []).map(o => [o.k, structuredClone(o.d)]));
+// structuredClone yerine: eski telefon tarayıcılarında yok
+const kopya = v => v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v;
+export const defaults = type => Object.fromEntries((BY[type]?.opts || []).map(o => [o.k, kopya(o.d)]));

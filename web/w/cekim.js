@@ -1,7 +1,7 @@
 // Çekim sırasında telefon: prompter, klaket, dolgu ışığı
 import { R, h, raw, ic, btn, hd, ls, sl, sheet, mem, dur, buzz, toast } from '../core.js';
 const clampN = (v, a, b) => Math.max(a, Math.min(b, v)), p2 = n => String(n).padStart(2, '0'); let ax;
-function tone(hz, ms, vol = .5) { try { ax ??= new AudioContext(); ax.resume(); const o = ax.createOscillator(), g = ax.createGain(), t = ax.currentTime; o.frequency.value = hz; g.gain.setValueAtTime(vol, t); g.gain.setValueAtTime(vol, t + ms / 1000 - .01); g.gain.linearRampToValueAtTime(0, t + ms / 1000); o.connect(g).connect(ax.destination); o.start(t); o.stop(t + ms / 1000); } catch { /* ses kapalı */ } }
+function tone(hz, ms, vol = .5) { try { ax = ax || new AudioContext(); ax.resume(); const o = ax.createOscillator(), g = ax.createGain(), t = ax.currentTime; o.frequency.value = hz; g.gain.setValueAtTime(vol, t); g.gain.setValueAtTime(vol, t + ms / 1000 - .01); g.gain.linearRampToValueAtTime(0, t + ms / 1000); o.connect(g).connect(ax.destination); o.start(t); o.stop(t + ms / 1000); } catch { /* ses kapalı */ } }
 // ---- Prompter ----
 const words = t => t.replace(/\[[^\]]*\]/g, ' ').split(/\s+/).filter(Boolean).length;
 R.prompter = c => {
